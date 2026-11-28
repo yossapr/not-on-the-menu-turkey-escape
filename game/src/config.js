@@ -163,6 +163,23 @@ export const RANKS = [
   { min: 0, title: 'STUFFING', note: 'Barely left the yard.' },
 ];
 
+/** Difficulty modes, picked on the title screen. */
+export const MODES = [
+  { id: 'easy', name: 'EASY', lives: 5, maxLives: 5, farmerPace: 0.96, throwScale: 1.3, scoreScale: 0.75 },
+  { id: 'normal', name: 'NORMAL', lives: 3, maxLives: 4, farmerPace: 1, throwScale: 1, scoreScale: 1 },
+  { id: 'hard', name: 'HARD', lives: 2, maxLives: 3, farmerPace: 1.035, throwScale: 0.75, scoreScale: 1.5 },
+];
+
+/** Feats: goals that stay unlocked across runs, shown on the end screen. */
+export const FEATS = [
+  { id: 'kitchen', text: 'Reach the Kitchen', test: (run, m) => m >= 840 },
+  { id: 'corn', text: '50 corn in one run', test: (run) => run.corn >= 50 },
+  { id: 'shaves', text: '3 close shaves', test: (run) => run.closeShaves >= 3 },
+  { id: 'sneaky', text: 'Sneak away twice', test: (run) => run.sneaks >= 2 },
+  { id: 'escape', text: 'Escape to the woods', test: (run) => run.over === 'escaped' },
+  { id: 'hard', text: 'Escape on HARD', test: (run) => run.over === 'escaped' && run.mode.id === 'hard' },
+];
+
 /** The autumn palette every drawing uses. */
 export const PALETTE = {
   ink: '#2a1a12',

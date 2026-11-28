@@ -1,7 +1,7 @@
 // One run of the escape: the turkey, the farmer, the course and the score, stepped by the rules.
 // It reads the controls, moves everyone, settles every touch (trip, hurt, mud, cover, corn), keeps
 // the combo and the stage, and ends the run as CAUGHT or ESCAPED.
-import { FARMER, FINISH_M, GROUND_Y, HIDE, PX_PER_M, SCORE, STAGES, TURKEY, TURKEY_SCREEN_X } from './config.js';
+import { FARMER, FINISH_M, GROUND_Y, HIDE, MODES, PX_PER_M, SCORE, STAGES, TURKEY, TURKEY_SCREEN_X } from './config.js';
 import { createRng } from './rng.js';
 import { createTurkey, hurtTurkey, startHiding, stopHiding, stumbleTurkey, turkeyBox, updateTurkey } from './turkey.js';
 import { createFarmer, farmerGap, farmerGrabs, shakeOffFarmer, updateFarmer } from './farmer.js';
@@ -9,10 +9,14 @@ import { KINDS, hitboxes, updateThings } from './hazards.js';
 import { createSpawner, spawnAhead, stageAt } from './spawner.js';
 import { burst, createEffects, flash, say, shake, updateEffects } from './particles.js';
 
-export function createRun(seed) {
+export function createRun(seed, modeId = 'normal') {
+  const mode = MODES.find((m) => m.id === modeId) ?? MODES[1];
   const turkey = createTurkey();
+  turkey.lives = mode.lives;
   const run = {
     seed,
+    mode,
+    sneaks: 0,
     rng: createRng(seed),
     fxRng: createRng(seed * 7 + 3),
     turkey,
@@ -77,7 +81,7 @@ function collectPickup(run, thing) {
     burst(run.fx, 'spark', thing.x, thing.y, 14, run.fxRng);
     run.events.push({ type: 'pie' });
   } else if (thing.kind === 'feather') {
-    if (turkey.lives < TURKEY.maxLives) {
+    if (turkey.lives < run.mode.maxLives) {
       turkey.lives += 1;
       addScore(run, SCORE.feather, thing.x, thing.y - 40, '+1 FEATHER!');
     } else addScore(run, SCORE.feather * 2, thing.x, thing.y - 40, `+${SCORE.feather * 2}`);
@@ -158,6 +162,7 @@ function updateHiding(run, controls) {
       stopHiding(turkey);
       run.events.push({ type: 'unhide' });
       if (gap < 9 && run.farmer.suspicion < 100) {
+        run.sneaks += 1;
         addScore(run, HIDE.sneakyBonus, turkey.x, turkey.y - 150, 'SNEAKY! +200');
       }
     }
@@ -226,7 +231,7 @@ export function stepRun(run, controls, dt) {
   const m = metres(run);
   run.score = Math.max(run.score, 0);
   if (m > (run.lastMetre ?? 0)) {
-    run.score += Math.floor(m - (run.lastMetre ?? 0)) * SCORE.perMetre;
+    run.score += Math.round(Math.floor(m - (run.lastMetre ?? 0)) * SCORE.perMetre * run.mode.scoreScale);
     run.lastMetre = (run.lastMetre ?? 0) + Math.floor(m - (run.lastMetre ?? 0));
   }
   run.comboTimer = Math.max(0, run.comboTimer - dt);

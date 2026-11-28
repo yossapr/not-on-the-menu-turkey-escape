@@ -151,7 +151,7 @@ const SCENES = {
     run.corn = 61;
     run.closeShaves = 5;
     run.hides = 3;
-    return { screen: 'end', run, clock: 3.3, record: { best: 21950, isBest: false }, mouse: { x: 820, y: 610 } };
+    return { screen: 'end', run, clock: 3.3, record: { best: 21950, isBest: false, feats: ['kitchen', 'corn', 'shaves', 'sneaky'], fresh: ['shaves'] }, mouse: { x: 820, y: 610 } };
   },
   escaped(seed) {
     const run = placeRun(seed, 1600, 30);
@@ -162,12 +162,12 @@ const SCENES = {
     run.corn = 88;
     run.closeShaves = 7;
     run.hides = 4;
-    return { screen: 'end', run, clock: 3.3, record: { best: 26840, isBest: true }, mouse: { x: 820, y: 610 } };
+    return { screen: 'end', run, clock: 3.3, record: { best: 26840, isBest: true, feats: ['kitchen', 'corn', 'shaves', 'sneaky', 'escape'], fresh: ['escape'] }, mouse: { x: 820, y: 610 } };
   },
 };
 
 export function stageShot(name, seed) {
-  const records = { best: 21950, escapes: 3, runs: 17 };
+  const records = { best: 21950, escapes: 3, runs: 17, feats: ['kitchen', 'corn', 'shaves', 'sneaky'] };
   if (name === 'help') return { screen: 'help', run: null, clock: 2, records, mouse: { x: -1, y: -1 } };
   if (!SCENES[name]) return { screen: 'title', run: null, clock: 2.15, records, mouse: { x: 640, y: 257 } };
   return { records, ...SCENES[name](seed) };

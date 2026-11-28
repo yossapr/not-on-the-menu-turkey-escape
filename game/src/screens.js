@@ -1,10 +1,10 @@
 // The menus around a run: the title screen with the cast and the controls, how-to-play, pause, and
 // the end screen for CAUGHT or ESCAPED with the run's stats, a rank and restart. Buttons work with
 // the mouse (hover and click) and every one has a key.
-import { FINISH_M, FONT, FONT_BODY, GROUND_Y, PALETTE, RANKS, STAGES, VIEW } from './config.js';
+import { FEATS, FINISH_M, FONT, FONT_BODY, GROUND_Y, PALETTE, RANKS, STAGES, VIEW } from './config.js';
 import { bigText, circle, glow, inked, INK, plainText, roundRect } from './draw/paint.js';
 import { paintStage } from './draw/sceneryArt.js';
-import { drawTurkey } from './draw/turkeyArt.js';
+import { drawPeekingEyes, drawTurkey } from './draw/turkeyArt.js';
 import { drawCarvingKnife, drawFarmer, drawBubble } from './draw/farmerArt.js';
 import { drawOven } from './draw/propsArt.js';
 import { drawFeatherIcon, panel } from './hud.js';
@@ -48,13 +48,13 @@ function logo(ctx, x, y, t) {
   ctx.translate(x, y);
   ctx.rotate(-0.02);
   // A diner menu card behind the title, the red "NOT" stamped across it.
-  roundRect(ctx, -440, -70, 880, 150, 22);
+  roundRect(ctx, -420, -70, 840, 150, 22);
   inked(ctx, '#fff3dc', 6);
   ctx.strokeStyle = '#b3203a';
   ctx.lineWidth = 3;
-  roundRect(ctx, -426, -56, 852, 122, 16);
+  roundRect(ctx, -406, -56, 812, 122, 16);
   ctx.stroke();
-  bigText(ctx, 'NOT ON THE MENU!', 0, -6, 84, '#e8781e', { line: 12 });
+  bigText(ctx, 'NOT ON THE MENU!', 0, -6, 78, '#e8781e', { line: 12 });
   ctx.save();
   ctx.translate(-300, -8);
   ctx.rotate(-0.16);
@@ -66,7 +66,7 @@ function logo(ctx, x, y, t) {
 }
 
 /** The title screen: the farmyard at sunset, Tom the turkey, Farmer Bramble, the oven and the knife. */
-export function drawTitle(ctx, ui, mouse, t, records, muted) {
+export function drawTitle(ctx, ui, mouse, t, records, muted, mode) {
   ui.buttons.length = 0;
   ui.hover = null;
   paintStage(ctx, 'farmyard', t * 40, t);
@@ -91,16 +91,20 @@ export function drawTitle(ctx, ui, mouse, t, records, muted) {
 
   logo(ctx, VIEW.width / 2, 106, t);
   button(ctx, ui, mouse, 'START ESCAPE', 'ENTER', 470, 222, 340, 70, 'start', true);
-  button(ctx, ui, mouse, 'HOW TO PLAY', 'H', 470, 306, 340, 54, 'help');
-  button(ctx, ui, mouse, muted ? 'SOUND: OFF' : 'SOUND: ON', 'M', 470, 372, 340, 54, 'mute');
+  button(ctx, ui, mouse, 'HOW TO PLAY', 'H', 470, 304, 340, 52, 'help');
+  button(ctx, ui, mouse, `MODE: ${mode.name}`, null, 470, 366, 204, 50, 'mode');
+  button(ctx, ui, mouse, muted ? 'SFX: OFF' : 'SFX: ON', null, 684, 366, 126, 50, 'mute');
 
   // Records, top corners.
-  panel(ctx, 1046, 18, 216, 60);
-  plainText(ctx, 'BEST SCORE', 1064, 36, 14, '#f7e3bf');
-  bigText(ctx, (records.best || 0).toLocaleString('en-US'), 1244, 58, 24, '#ffe27a', { align: 'right', line: 5, shadow: false });
-  panel(ctx, 18, 18, 216, 60);
-  plainText(ctx, 'ESCAPES', 36, 36, 14, '#f7e3bf');
-  bigText(ctx, `${records.escapes || 0} / ${records.runs || 0} runs`, 216, 58, 20, '#9be37a', { align: 'right', line: 5, shadow: false });
+  panel(ctx, 1076, 14, 190, 96);
+  plainText(ctx, 'BEST SCORE', 1092, 32, 13, '#f7e3bf');
+  bigText(ctx, (records.best || 0).toLocaleString('en-US'), 1250, 54, 24, '#ffe27a', { align: 'right', line: 5, shadow: false });
+  plainText(ctx, 'FEATS', 1092, 88, 12, '#f7e3bf');
+  featBadges(ctx, 1150, 88, records.feats || []);
+  panel(ctx, 14, 14, 190, 96);
+  plainText(ctx, 'ESCAPES', 30, 32, 13, '#f7e3bf');
+  bigText(ctx, `${records.escapes || 0} / ${records.runs || 0}`, 188, 54, 24, '#9be37a', { align: 'right', line: 5, shadow: false });
+  plainText(ctx, 'runs that reached the woods', 30, 88, 11, '#f7e3bf', 'left', FONT_BODY);
 
   // Controls strip.
   ctx.fillStyle = 'rgba(42,26,18,0.85)';
@@ -122,6 +126,32 @@ export function drawTitle(ctx, ui, mouse, t, records, muted) {
   }
 }
 
+/** A row of six small medals, lit for each feat unlocked. */
+function featBadges(ctx, x, y, unlocked) {
+  FEATS.forEach((feat, i) => {
+    const on = unlocked.includes(feat.id);
+    circle(ctx, x + i * 21, y, 8);
+    inked(ctx, on ? '#f3b53f' : 'rgba(255,243,220,0.18)', 2);
+    if (on) plainText(ctx, '*', x + i * 21, y + 3, 14, PALETTE.ink, 'center');
+  });
+}
+
+function checkBox(ctx, x, y, state) {
+  roundRect(ctx, x - 11, y - 11, 22, 22, 5);
+  inked(ctx, state === 'new' ? '#9be37a' : state === 'old' ? '#c9b48e' : 'rgba(255,243,220,0.12)', 2.5);
+  if (state) {
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x - 1, y + 5);
+    ctx.lineTo(x + 7, y - 6);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+}
+
 function howToRow(ctx, y, drawIcon, title, text) {
   roundRect(ctx, 150, y, 980, 78, 14);
   ctx.fillStyle = 'rgba(255,243,220,0.1)';
@@ -140,16 +170,22 @@ export function drawHowTo(ctx, ui, mouse, t) {
   bigText(ctx, 'HOW TO ESCAPE', VIEW.width / 2, 52, 48, '#e8781e', { line: 9 });
   howToRow(ctx, 96, (c, x, y) => drawFarmer(c, x, y + 36, 'chase', t, { scale: 0.34, shadow: false }), 'OUTRUN FARMER BRAMBLE', 'Hold -> to sprint (stamina), SHIFT to dash. Tripping lets him close in. He lunges when near: JUMP!');
   howToRow(ctx, 182, (c, x, y) => drawCarvingKnife(c, x - 36, y, -0.3, 76, 0.5), 'DODGE THE CARVING KNIFE', 'A red lane flashes before he throws. Low lane: JUMP. High lane: SLIDE (DOWN). Close shave = +150.');
-  howToRow(ctx, 268, (c, x, y) => drawOven(c, x - 34, y + 30, 'warn', 0, t, 0.45), 'MIND THE OVEN', 'It glows, then blasts fire out of its door. Jump it while closed, or flap over the flame.');
+  howToRow(ctx, 268, (c, x, y) => drawOven(c, x - 34, y + 30, 'closed', 0, t, 0.45), 'MIND THE OVEN', 'It glows, then blasts fire out of its door. Jump it while closed, or flap over the flame.');
   howToRow(ctx, 354, (c, x, y) => {
-    roundRect(c, x - 34, y - 20, 68, 40, 10);
+    c.beginPath();
+    c.moveTo(x - 38, y + 24);
+    c.quadraticCurveTo(x, y - 46, x + 38, y + 24);
+    c.closePath();
     inked(c, '#e7b84f', 3);
+    drawPeekingEyes(c, x + 2, y + 4, t, false);
   }, 'HIDE IN HAY OR UNDER TABLES (E)', 'He slows down to search. Sneak out before SUSPICION fills and he is confused for a while.');
   howToRow(ctx, 440, (c, x, y) => drawFeatherIcon(c, x, y, 24, true), 'FEATHERS ARE LIVES', 'Knives, flames and grabs cost a feather. Lose them all and you are CAUGHT. Golden feathers give one back.');
   howToRow(ctx, 526, (c, x, y) => {
-    circle(c, x, y, 16);
-    inked(c, '#ffd447', 3);
-  }, 'FOUR STAGES TO FREEDOM', `${STAGES.map((s) => s.name).join('  >  ')}  >  THE WOODS (${FINISH_M} m)`);
+    c.fillStyle = '#3b2416';
+    c.fillRect(x - 4, y, 8, 28);
+    circle(c, x, y - 6, 24);
+    inked(c, '#d9582b', 3);
+  }, 'FOUR STAGES TO FREEDOM, THREE MODES, SIX FEATS', `${STAGES.map((s) => s.name.replace('The ', '')).join(' > ')} > The Woods (${FINISH_M} m).  TAB: Easy / Normal / Hard.`);
   button(ctx, ui, mouse, 'START ESCAPE', 'ENTER', 470, 626, 340, 66, 'start', true);
   button(ctx, ui, mouse, 'BACK', 'ESC', 160, 632, 220, 54, 'back');
 }
@@ -170,9 +206,9 @@ export function rankFor(run, metres) {
   return RANKS.find((r) => share >= r.min);
 }
 
-function statRow(ctx, x, y, label, value, color = '#fff3dc') {
+function statRow(ctx, x, y, label, value, color = '#fff3dc', width = 400) {
   plainText(ctx, label, x, y, 18, '#f7e3bf', 'left', FONT_BODY);
-  bigText(ctx, value, x + 400, y, 24, color, { align: 'right', line: 5, shadow: false });
+  bigText(ctx, value, x + width, y, 24, color, { align: 'right', line: 5, shadow: false });
 }
 
 /** The end screen: CAUGHT (the farmer holds Tom by the legs, the oven waits) or ESCAPED (the woods). */
@@ -219,11 +255,23 @@ export function drawEnd(ctx, ui, mouse, run, metres, record, t) {
   plainText(ctx, 'ESCAPE RANK', px + 300, 204, 14, PALETTE.ink, 'center');
   bigText(ctx, rank.title, px + 300, 234, 32, PALETTE.ink, { stroke: '#fff3dc', line: 2, shadow: false });
   const sx = px + 100;
-  statRow(ctx, sx, 290, 'Distance', `${Math.floor(Math.min(metres, FINISH_M))} m / ${FINISH_M} m`);
-  statRow(ctx, sx, 328, 'Reached', caught ? stage.name : 'The Woods', '#ffe27a');
-  statRow(ctx, sx, 366, 'Corn collected', `${run.corn}`);
-  statRow(ctx, sx, 404, 'Close shaves', `${run.closeShaves}`);
-  statRow(ctx, sx, 442, 'Times hidden', `${run.hides}`);
+  const cx = px + 34;
+  statRow(ctx, cx, 286, 'Distance', `${Math.floor(Math.min(metres, FINISH_M))} m`, '#fff3dc', 250);
+  statRow(ctx, cx, 322, 'Reached', caught ? stage.name.replace('The ', '') : 'The Woods', '#ffe27a', 250);
+  statRow(ctx, cx, 358, 'Corn', `${run.corn}`, '#fff3dc', 250);
+  statRow(ctx, cx, 394, 'Close shaves', `${run.closeShaves}`, '#fff3dc', 250);
+  statRow(ctx, cx, 430, 'Mode', run.mode.name, '#fff3dc', 250);
+  // Feats: this run's in green, earlier runs' in tan, the rest still to win.
+  const fx = px + 316;
+  const unlocked = record.feats || [];
+  const fresh = record.fresh || [];
+  plainText(ctx, `FEATS ${unlocked.length}/${FEATS.length}`, fx, 280, 16, '#ffe27a');
+  FEATS.forEach((feat, i) => {
+    const y = 306 + i * 27;
+    const state = fresh.includes(feat.id) ? 'new' : unlocked.includes(feat.id) ? 'old' : '';
+    checkBox(ctx, fx + 11, y, state);
+    plainText(ctx, feat.text, fx + 30, y + 1, 15, state ? '#fff3dc' : 'rgba(255,243,220,0.55)', 'left', FONT_BODY);
+  });
   ctx.strokeStyle = 'rgba(247,227,191,0.4)';
   ctx.lineWidth = 2;
   ctx.beginPath();

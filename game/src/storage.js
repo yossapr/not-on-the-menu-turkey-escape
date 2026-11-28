@@ -1,7 +1,7 @@
 // The best score and furthest run, kept in localStorage when the browser allows it and in memory
 // when it does not (a private window, blocked storage).
 const KEY = 'not-on-the-menu.records.v1';
-let memory = { best: 0, furthest: 0, escapes: 0, runs: 0 };
+let memory = { best: 0, furthest: 0, escapes: 0, runs: 0, feats: [] };
 
 export function loadRecords() {
   try {
@@ -13,9 +13,12 @@ export function loadRecords() {
   return { ...memory };
 }
 
-export function saveRun(score, metres, escaped) {
+export function saveRun(score, metres, escaped, featsNow = []) {
   const isBest = score > memory.best;
+  const before = new Set(memory.feats);
+  const fresh = featsNow.filter((id) => !before.has(id));
   memory = {
+    feats: [...before, ...fresh],
     best: Math.max(memory.best, score),
     furthest: Math.max(memory.furthest, metres),
     escapes: memory.escapes + (escaped ? 1 : 0),
@@ -26,5 +29,5 @@ export function saveRun(score, metres, escaped) {
   } catch {
     /* storage unavailable */
   }
-  return { ...memory, isBest };
+  return { ...memory, isBest, fresh };
 }

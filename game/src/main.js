@@ -1,7 +1,7 @@
 // Boots "Not On The Menu!": sizes the canvas, runs the fixed-step loop, and moves between the
 // screens (title, how to play, the run, pause, the end) on keys and mouse clicks. It turns run
 // events into sounds and keeps the screen-reader status line. ?shot=<name> shows a screenshot scene.
-import { STEP, VIEW } from './config.js';
+import { FEATS, MODES, STEP, VIEW } from './config.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { loadRecords, saveRun } from './storage.js';
@@ -26,6 +26,7 @@ const game = {
   seed: (Date.now() % 100000) + 1,
   clock: 0,
   musicStage: -1,
+  modeIndex: 1,
 };
 
 function fitCanvas() {
@@ -45,7 +46,7 @@ function announce(text) {
 
 function startRun() {
   game.seed += 1;
-  game.run = createRun(game.seed);
+  game.run = createRun(game.seed, MODES[game.modeIndex].id);
   game.screen = 'play';
   game.musicStage = -1;
   audio.play('gobble');
@@ -54,7 +55,8 @@ function startRun() {
 
 function finishRun() {
   const run = game.run;
-  game.lastRecord = saveRun(run.score, Math.floor(metres(run)), run.over === 'escaped');
+  const featsNow = FEATS.filter((feat) => feat.test(run, metres(run))).map((feat) => feat.id);
+  game.lastRecord = saveRun(run.score, Math.floor(metres(run)), run.over === 'escaped', featsNow);
   game.records = loadRecords();
   game.screen = 'end';
   audio.stopMusic();
@@ -117,6 +119,7 @@ function act(action) {
     game.screen = 'title';
     audio.stopMusic();
   } else if (action === 'mute') audio.toggleMute();
+  else if (action === 'mode') game.modeIndex = (game.modeIndex + 1) % MODES.length;
   else if (action === 'resume') game.screen = 'play';
 }
 
@@ -134,6 +137,7 @@ function handleMenus() {
     if (clicked) act(clicked);
     else if (input.hit('confirm') || input.hit('jump')) startRun();
     else if (input.hit('help')) game.screen = 'help';
+    else if (input.hit('mode')) act('mode');
   } else if (game.screen === 'help') {
     if (clicked) act(clicked);
     else if (input.hit('confirm') || input.hit('jump')) startRun();
@@ -190,7 +194,7 @@ function draw() {
   ctx.clearRect(0, 0, VIEW.width, VIEW.height);
   const t = game.clock;
   const mouse = input.mouse;
-  if (game.screen === 'title') drawTitle(ctx, ui, mouse, t, game.records, audio.muted);
+  if (game.screen === 'title') drawTitle(ctx, ui, mouse, t, game.records, audio.muted, MODES[game.modeIndex]);
   else if (game.screen === 'help') drawHowTo(ctx, ui, mouse, t);
   else if (game.screen === 'end') drawEnd(ctx, ui, mouse, game.run, metres(game.run), game.lastRecord ?? { best: game.run.score, isBest: false }, t);
   else {

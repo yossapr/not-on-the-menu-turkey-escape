@@ -15,6 +15,7 @@ const BINDINGS = {
   pause: ['Escape', 'KeyP'],
   mute: ['KeyM'],
   help: ['KeyH'],
+  mode: ['Tab', 'KeyN'],
 };
 
 const GAME_KEYS = new Set(Object.values(BINDINGS).flat());

@@ -50,10 +50,9 @@ export function drawFeatherIcon(ctx, x, y, size, full) {
 function lives(ctx, run) {
   panel(ctx, 16, 14, 236, 78);
   plainText(ctx, 'LIVES', 34, 34, 16, '#f7e3bf');
-  for (let i = 0; i < TURKEY.maxLives; i += 1) {
-    if (i >= TURKEY.startLives && i >= run.turkey.lives) continue;
-    drawFeatherIcon(ctx, 120 + i * 36, 54, 22, i < run.turkey.lives);
-  }
+  const slots = Math.max(run.mode.lives, run.turkey.lives);
+  const gap = slots > 4 ? 28 : 34;
+  for (let i = 0; i < slots; i += 1) drawFeatherIcon(ctx, 104 + i * gap, 54, slots > 4 ? 19 : 22, i < run.turkey.lives);
 }
 
 function score(ctx, run, best) {
@@ -70,7 +69,7 @@ function trail(ctx, run) {
   const w = 680;
   panel(ctx, x - 24, 14, w + 48, 78);
   const stage = STAGES[run.stageIndex];
-  plainText(ctx, `STAGE ${run.stageIndex + 1}/4 · ${stage.name.toUpperCase()}`, x, 32, 17, '#ffe27a');
+  plainText(ctx, `STAGE ${run.stageIndex + 1}/4 · ${stage.name.toUpperCase()}${run.mode.id === 'normal' ? '' : ' · ' + run.mode.name}`, x, 32, 17, '#ffe27a');
   const m = metres(run);
   plainText(ctx, `${Math.floor(m)} m / ${FINISH_M} m`, x + w, 32, 17, '#f7e3bf', 'right');
   STAGES.forEach((s, i) => {

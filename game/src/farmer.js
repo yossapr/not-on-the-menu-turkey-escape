@@ -48,7 +48,7 @@ function paceFor(farmer, run, stage) {
     case 'stunned':
       return 0;
     default: {
-      let pace = base * stage.farmerPace;
+      let pace = base * stage.farmerPace * run.mode.farmerPace;
       if (farmer.confused > 0) pace = base * FARMER.confusedPace;
       else if (gap > FARMER.furiousGap) pace *= 1 + FARMER.furiousBoost;
       if (farmer.state === 'throw') pace *= 0.8;
@@ -126,7 +126,7 @@ function finishTimedStates(run, stage) {
   if (state === 'throw' && timer >= KNIFE.telegraph) {
     throwKnife(run);
     setState(farmer, 'chase');
-    farmer.throwCooldown = run.rng.range(stage.throwEvery[0], stage.throwEvery[1]);
+    farmer.throwCooldown = run.rng.range(stage.throwEvery[0], stage.throwEvery[1]) * run.mode.throwScale;
   } else if (state === 'windup' && timer >= FARMER.lungeWindup) {
     setState(farmer, 'lunge');
   } else if (state === 'lunge' && timer >= FARMER.lungeTime) {
