@@ -39,6 +39,7 @@ export function createRun(seed, modeId = 'normal') {
     endTimer: 0,
     leafTimer: 0,
     danger: 0,
+    hitStop: 0,
   };
   spawnAhead(run);
   return run;
@@ -110,6 +111,7 @@ function hurt(run, x, y, what, kind) {
   flash(run.fx, '#ff3b30', 0.45);
   say(run.fx, what, turkey.x, turkey.y - 150, '#ff6a5a', 34, 1.1);
   run.events.push({ type: 'hurt', kind });
+  run.hitStop = 0.09;
   if (hurtTurkey(turkey)) {
     run.farmer.x = turkey.x - 0.5 * PX_PER_M;
     endRun(run, 'caught');
@@ -178,6 +180,11 @@ export function stepRun(run, controls, dt) {
   run.time += dt;
   run.events.length = 0;
   updateEffects(run.fx, dt);
+  if (run.hitStop > 0 && !run.over) {
+    // A beat of hit-stop when Tom is hurt, so every hit lands.
+    run.hitStop -= dt;
+    return run.events;
+  }
   if (run.over) {
     run.endTimer += dt;
     updateCatchScene(run, dt);
