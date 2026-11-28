@@ -353,6 +353,22 @@ export function drawFarmer(ctx, x, y, state, t, options = {}) {
   headAndHat(ctx, 6, -204, face, t);
 
   if (state === 'search') {
+    // The lantern's beam sweeping the floor ahead of him.
+    const sweep = Math.sin(t * 1.6) * 0.25;
+    ctx.save();
+    ctx.translate(frontArm.hx + 8, frontArm.hy + 30);
+    ctx.rotate(sweep);
+    const beam = ctx.createLinearGradient(0, 0, 260, 0);
+    beam.addColorStop(0, 'rgba(255,226,140,0.55)');
+    beam.addColorStop(1, 'rgba(255,226,140,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(280, 40);
+    ctx.lineTo(260, 150);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
     // Lantern with a warm glow.
     glow(ctx, frontArm.hx + 8, frontArm.hy + 30, 120, 'rgba(255,214,120,0.55)');
     ctx.strokeStyle = INK;

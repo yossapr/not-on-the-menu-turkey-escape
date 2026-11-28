@@ -117,23 +117,49 @@ function farmerMeter(ctx, run, t) {
   const danger = gap < 6;
   const x = 16;
   const y = 100;
-  panel(ctx, x, y, 236, 64, danger ? `rgba(160,20,20,${0.75 + 0.2 * Math.sin(t * 14)})` : 'rgba(42,26,18,0.78)');
+  panel(ctx, x, y, 236, 84, danger ? `rgba(160,20,20,${0.75 + 0.2 * Math.sin(t * 14)})` : 'rgba(42,26,18,0.78)');
   plainText(ctx, 'FARMER', x + 18, y + 20, 16, '#f7e3bf');
   bigText(ctx, `${gap.toFixed(0)} m`, x + 218, y + 22, 24, danger ? '#ffffff' : gap < 11 ? '#ffb36b' : '#9be37a', { align: 'right', line: 5, shadow: false });
+  const [label, color] = farmerMood(run);
+  bigText(ctx, label, x + 18, y + 46, 17, color, { align: 'left', line: 4, shadow: false });
   const fill = Math.max(0, Math.min(1, 1 - gap / 22));
-  roundRect(ctx, x + 18, y + 40, 200, 12, 6);
+  roundRect(ctx, x + 18, y + 62, 200, 12, 6);
   ctx.fillStyle = 'rgba(255,243,220,0.2)';
   ctx.fill();
   if (fill > 0) {
-    roundRect(ctx, x + 18, y + 40, 200 * fill, 12, 6);
+    roundRect(ctx, x + 18, y + 62, 200 * fill, 12, 6);
     ctx.fillStyle = fill > 0.72 ? '#ff3b30' : fill > 0.5 ? '#ff9d2e' : '#9be37a';
     ctx.fill();
   }
 }
 
+/** What the farmer is up to, in words, for the HUD. */
+function farmerMood(run) {
+  const farmer = run.farmer;
+  if (farmer.state === 'search') return ['SEARCHING...', '#ffe27a'];
+  if (farmer.state === 'throw') return ['THROWING A KNIFE!', '#ff8a7a'];
+  if (farmer.state === 'windup' || farmer.state === 'lunge') return ['CORNERING YOU!', '#ffffff'];
+  if (farmer.state === 'trip') return ['SLIPPED IN MUD', '#9be37a'];
+  if (farmer.state === 'stunned' || farmer.state === 'recover') return ['DAZED', '#9be37a'];
+  if (farmer.confused > 0) return ['CONFUSED ??', '#9be37a'];
+  if (farmerGap(run) > FARMER.furiousGap) return ['FURIOUS! SPEEDING UP', '#ffb36b'];
+  return ['CHASING YOU', '#ffb36b'];
+}
+
+/** Red edges when the farmer is close: the screen itself says danger. */
+function dangerVignette(ctx, run, t) {
+  if (run.danger < 0.05 || run.over) return;
+  const a = run.danger * (0.55 + 0.15 * Math.sin(t * 10));
+  const g = ctx.createRadialGradient(640, 360, 260, 640, 360, 740);
+  g.addColorStop(0, 'rgba(200,0,0,0)');
+  g.addColorStop(1, `rgba(200,0,0,${a})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+}
+
 function stamina(ctx, run) {
   const x = 16;
-  const y = 172;
+  const y = 192;
   panel(ctx, x, y, 236, 50);
   plainText(ctx, 'STAMINA', x + 18, y + 25, 15, '#f7e3bf');
   const share = run.turkey.stamina / TURKEY.staminaMax;
@@ -173,9 +199,9 @@ function lungeWarning(ctx, run, t) {
   if (run.farmer.state !== 'windup' || run.turkey.hidden) return;
   const s = 1 + Math.sin(t * 20) * 0.06;
   ctx.save();
-  ctx.translate(run.turkey.x - run.cameraX, 300);
+  ctx.translate(Math.max(330, run.turkey.x - run.cameraX), 230);
   ctx.scale(s, s);
-  bigText(ctx, 'HE LUNGES! JUMP!', 0, 0, 40, '#ff6a5a', { line: 8 });
+  bigText(ctx, 'CORNERED! JUMP!', 0, 0, 40, '#ff6a5a', { line: 8 });
   ctx.restore();
 }
 
@@ -254,6 +280,7 @@ function controlsHint(ctx, run) {
 }
 
 export function drawHud(ctx, run, best, t) {
+  dangerVignette(ctx, run, t);
   hidingOverlay(ctx, run, t);
   knifeWarning(ctx, run, t);
   lungeWarning(ctx, run, t);
@@ -275,4 +302,3 @@ export function drawHud(ctx, run, best, t) {
 }
 
 export { panel };
-export const HUD_FONT = FONT;

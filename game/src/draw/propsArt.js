@@ -393,7 +393,7 @@ export function drawThing(ctx, thing, cameraX, t, run) {
       drawCarvingKnife(ctx, x + 26, y, Math.sin(thing.spin * 3) * 0.08, 86, 0.6);
       break;
     case 'falling_knife':
-      if (thing.delay > 0) {
+      {
         const pulse = 0.5 + 0.5 * Math.sin(t * 25);
         ctx.fillStyle = `rgba(255,59,48,${0.35 + pulse * 0.4})`;
         ellipse(ctx, x, GROUND_Y - 2, 26, 7);
@@ -520,8 +520,32 @@ export function drawThing(ctx, thing, cameraX, t, run) {
       ctx.quadraticCurveTo(x + w / 2, GROUND_Y - 150, x + w - 8, GROUND_Y - 58);
       inked(ctx, '#f0c75f', 3);
       const hidden = run && run.turkey.hidden && run.turkey.hideSpot === thing;
-      if (hidden) drawPeekingEyes(ctx, x + w / 2 + 10, GROUND_Y - 96, t, run.farmer.suspicion > 60);
-      else drawHidePrompt(ctx, x + w / 2, GROUND_Y - 176, run && run.turkey.nearHide === thing, t);
+      if (hidden) {
+        // Give-away tail feathers poking out of the back of the pile, quivering when he is near.
+        const nervous = run.farmer.suspicion > 40 ? Math.sin(t * 40) * 0.06 : Math.sin(t * 3) * 0.03;
+        for (let i = 0; i < 5; i += 1) {
+          ctx.save();
+          ctx.translate(x + 50, GROUND_Y - 84);
+          ctx.rotate(-2.5 + i * 0.3 + nervous);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(20, -13, 58, -13, 70, 0);
+          ctx.bezierCurveTo(58, 13, 20, 13, 0, 0);
+          inked(ctx, '#efae3f', 2.5);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(17, -11, 44, -11, 56, 0);
+          ctx.bezierCurveTo(44, 11, 17, 11, 0, 0);
+          ctx.fillStyle = i % 2 ? '#b5531c' : '#5a2f18';
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.moveTo(x + 8, GROUND_Y - 58);
+        ctx.quadraticCurveTo(x + w / 2, GROUND_Y - 150, x + w - 8, GROUND_Y - 58);
+        inked(ctx, '#f0c75f', 3);
+        drawPeekingEyes(ctx, x + w / 2 + 10, GROUND_Y - 96, t, run.farmer.suspicion > 60);
+      } else drawHidePrompt(ctx, x + w / 2, GROUND_Y - 176, run && run.turkey.nearHide === thing, t);
       break;
     }
     case 'hide_table': {

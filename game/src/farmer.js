@@ -65,10 +65,101 @@ function throwKnife(run) {
   run.events.push({ type: 'knife' });
 }
 
+function setState(farmer, state) {
+  farmer.state = state;
+  farmer.timer = 0;
+}
+
+/** The turkey ducked into cover: slow to a lantern search, suspicion rising faster the nearer he is. */
+function searchForTurkey(run, gap, dt) {
+  const farmer = run.farmer;
+  const turkey = run.turkey;
+  if (farmer.state !== 'search') {
+    if (!turkey.hidden || farmer.state === 'lunge' || farmer.state === 'windup') return;
+    setState(farmer, 'search');
+    farmer.suspicion = 0;
+    say(farmer, '?', 99);
+  }
+  if (!turkey.hidden) {
+    // It slipped out: he stands there confused for a while.
+    setState(farmer, 'chase');
+    farmer.confused = Math.min(HIDE.confusedMax, turkey.lastHideTime * HIDE.confusedPerSecond);
+    say(farmer, farmer.confused > 1.2 ? '??' : '?', farmer.confused);
+    return;
+  }
+  const rate = gap < HIDE.suspicionNear ? HIDE.suspicionRate : HIDE.suspicionFarRate;
+  farmer.suspicion = Math.min(100, farmer.suspicion + rate * dt);
+  if (farmer.suspicion >= 100 || gap < 1.6) {
+    run.events.push({ type: 'spotted', reason: 'hide' });
+    setState(farmer, 'windup');
+    farmer.timer = FARMER.lungeWindup * 0.4;
+    say(farmer, '!', 1);
+  }
+}
+
+/** Chasing: corner and lunge when close, wind up a knife throw when in range. */
+function chaseTurkey(run, stage, gap) {
+  const farmer = run.farmer;
+  if (farmer.confused > 0) return;
+  if (gap < FARMER.lungeRange && farmer.lungeCooldown <= 0) cornerAndLunge(run);
+  else if (gap < FARMER.throwRange && farmer.throwCooldown <= 0) windUpThrow(run, stage);
+}
+
+function cornerAndLunge(run) {
+  const farmer = run.farmer;
+  setState(farmer, 'windup');
+  say(farmer, '!', 0.9);
+  run.events.push({ type: 'spotted', reason: 'lunge' });
+}
+
+function windUpThrow(run, stage) {
+  const farmer = run.farmer;
+  setState(farmer, 'throw');
+  farmer.lane = run.rng.chance(stage.id === 'farmyard' ? 0.25 : 0.45) ? 'high' : 'low';
+  run.events.push({ type: 'throwWarn', lane: farmer.lane });
+}
+
+/** Timed states run out: the throw lands, the lunge dives and flops, a trip or a stun wears off. */
+function finishTimedStates(run, stage) {
+  const farmer = run.farmer;
+  const { state, timer } = farmer;
+  if (state === 'throw' && timer >= KNIFE.telegraph) {
+    throwKnife(run);
+    setState(farmer, 'chase');
+    farmer.throwCooldown = run.rng.range(stage.throwEvery[0], stage.throwEvery[1]);
+  } else if (state === 'windup' && timer >= FARMER.lungeWindup) {
+    setState(farmer, 'lunge');
+  } else if (state === 'lunge' && timer >= FARMER.lungeTime) {
+    setState(farmer, 'recover');
+    farmer.lungeCooldown = 3.2;
+    say(farmer, 'Oof!', 0.7);
+    run.events.push({ type: 'farmerFlop', x: farmer.x });
+  } else if ((state === 'recover' && timer >= 0.7) || (state === 'trip' && timer >= FARMER.tripTime)) {
+    setState(farmer, 'chase');
+  } else if (state === 'stunned' && timer >= 0.9) {
+    setState(farmer, 'chase');
+    farmer.lungeCooldown = 2.5;
+  }
+}
+
+/** Mud he runs through trips him up now and then. */
+function slipInMud(run) {
+  const farmer = run.farmer;
+  if (farmer.state !== 'chase') return;
+  for (const thing of run.things) {
+    if (thing.kind !== 'mud' || thing.farmerTested || farmer.x < thing.x + 40) continue;
+    thing.farmerTested = true;
+    if (run.rng.chance(0.55)) {
+      setState(farmer, 'trip');
+      say(farmer, 'Whoa!', 0.9);
+      run.events.push({ type: 'farmerTrip', x: farmer.x });
+    }
+  }
+}
+
 /** One step of the farmer; it may push knives into the run and events for sound and text. */
 export function updateFarmer(run, stage, dt) {
   const farmer = run.farmer;
-  const turkey = run.turkey;
   farmer.anim += dt;
   farmer.timer += dt;
   farmer.bubbleTime = Math.max(0, farmer.bubbleTime - dt);
@@ -76,80 +167,12 @@ export function updateFarmer(run, stage, dt) {
   farmer.throwCooldown -= dt;
   farmer.lungeCooldown -= dt;
   const gap = farmerGap(run);
-
-  // Hiding turkey: he slows to a search, his suspicion grows faster the nearer he is.
-  if (turkey.hidden && farmer.state !== 'search' && farmer.state !== 'lunge' && farmer.state !== 'windup') {
-    farmer.state = 'search';
-    farmer.timer = 0;
-    farmer.suspicion = 0;
-    say(farmer, '?', 99);
-  }
-  if (farmer.state === 'search') {
-    if (!turkey.hidden) {
-      farmer.state = 'chase';
-      farmer.confused = Math.min(HIDE.confusedMax, turkey.lastHideTime * HIDE.confusedPerSecond);
-      say(farmer, farmer.confused > 1.2 ? '??' : '?', farmer.confused);
-    } else {
-      const rate = gap < HIDE.suspicionNear ? HIDE.suspicionRate : HIDE.suspicionFarRate;
-      farmer.suspicion = Math.min(100, farmer.suspicion + rate * dt);
-      if (farmer.suspicion >= 100 || gap < 1.6) {
-        run.events.push({ type: 'spotted', reason: 'hide' });
-        farmer.state = 'windup';
-        farmer.timer = FARMER.lungeWindup * 0.4;
-        say(farmer, '!', 1);
-      }
-    }
-  }
-
-  if (farmer.state === 'chase') {
-    if (gap < FARMER.lungeRange && farmer.lungeCooldown <= 0 && farmer.confused <= 0) {
-      farmer.state = 'windup';
-      farmer.timer = 0;
-      say(farmer, '!', 0.9);
-      run.events.push({ type: 'spotted', reason: 'lunge' });
-    } else if (gap < FARMER.throwRange && farmer.throwCooldown <= 0 && farmer.confused <= 0) {
-      farmer.state = 'throw';
-      farmer.timer = 0;
-      farmer.lane = run.rng.chance(stage.id === 'farmyard' ? 0.25 : 0.45) ? 'high' : 'low';
-      run.events.push({ type: 'throwWarn', lane: farmer.lane });
-    }
-  } else if (farmer.state === 'throw' && farmer.timer >= KNIFE.telegraph) {
-    throwKnife(run);
-    farmer.state = 'chase';
-    farmer.throwCooldown = run.rng.range(stage.throwEvery[0], stage.throwEvery[1]);
-  } else if (farmer.state === 'windup' && farmer.timer >= FARMER.lungeWindup) {
-    farmer.state = 'lunge';
-    farmer.timer = 0;
-  } else if (farmer.state === 'lunge' && farmer.timer >= FARMER.lungeTime) {
-    farmer.state = 'recover';
-    farmer.timer = 0;
-    farmer.lungeCooldown = 3.2;
-    say(farmer, 'Oof!', 0.7);
-    run.events.push({ type: 'farmerFlop', x: farmer.x });
-  } else if ((farmer.state === 'recover' && farmer.timer >= 0.7) || (farmer.state === 'trip' && farmer.timer >= FARMER.tripTime)) {
-    farmer.state = 'chase';
-  } else if (farmer.state === 'stunned' && farmer.timer >= 0.9) {
-    farmer.state = 'chase';
-    farmer.lungeCooldown = 2.5;
-  }
-
+  searchForTurkey(run, gap, dt);
+  if (farmer.state === 'chase') chaseTurkey(run, stage, gap);
+  else finishTimedStates(run, stage);
   farmer.speed = paceFor(farmer, run, stage);
   farmer.x += farmer.speed * dt;
-
-  // Mud trips him up now and then.
-  if (farmer.state === 'chase') {
-    for (const thing of run.things) {
-      if (thing.kind === 'mud' && !thing.farmerTested && farmer.x > thing.x + 40) {
-        thing.farmerTested = true;
-        if (run.rng.chance(0.55)) {
-          farmer.state = 'trip';
-          farmer.timer = 0;
-          say(farmer, 'Whoa!', 0.9);
-          run.events.push({ type: 'farmerTrip', x: farmer.x });
-        }
-      }
-    }
-  }
+  slipInMud(run);
 }
 
 /** Is the farmer's grab reaching the turkey this frame? */

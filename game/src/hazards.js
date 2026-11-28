@@ -24,7 +24,7 @@ export const KINDS = {
   falling_knife: { effect: 'hurt', w: 18, h: 80, inset: 2 },
   stuck_knife: { effect: 'hurt', w: 22, h: 44, inset: 3 },
   knife_rack: { effect: null, w: 120, h: 0 },
-  hide_hay: { effect: 'hide', w: 150, h: 96, inset: 30 },
+  hide_hay: { effect: 'hide', w: 170, h: 100, inset: 34 },
   hide_table: { effect: 'hide', w: 230, h: 104, inset: 50 },
   corn: { effect: 'pickup', w: 30, h: 40, inset: 0 },
   pie: { effect: 'pickup', w: 46, h: 34, inset: 0 },
@@ -80,7 +80,7 @@ function updateOven(oven, run, dt) {
 /** A rack of carving knives on the kitchen wall: it drops one when the turkey comes near. */
 function updateRack(rack, run) {
   if (rack.dropped) return;
-  const lead = run.turkey.speed * (KNIFE.dropTelegraph + (GROUND_Y - 150) / KNIFE.dropSpeed) * 0.92;
+  const lead = run.turkey.speed * (KNIFE.dropTelegraph + (GROUND_Y - 150) / KNIFE.dropSpeed) * 0.74;
   if (rack.x + rack.w / 2 - run.turkey.x < lead) {
     rack.dropped = true;
     run.things.push(makeThing('falling_knife', rack.x + rack.w / 2, { y: 150, delay: KNIFE.dropTelegraph, landX: rack.x + rack.w / 2 }));

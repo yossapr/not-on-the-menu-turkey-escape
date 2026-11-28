@@ -73,7 +73,7 @@ const SCENES = {
     return { screen: 'play', run, clock: 40 };
   },
   barn(seed) {
-    const run = placeRun(seed, 612, 3.6);
+    const run = placeRun(seed, 612, 6.4);
     const { turkey, farmer } = run;
     const spot = put(run, 'hide_hay', TURKEY_SCREEN_X - 75);
     turkey.hidden = true;
@@ -94,31 +94,35 @@ const SCENES = {
     return { screen: 'play', run, clock: 40 };
   },
   kitchen(seed) {
-    const run = placeRun(seed, 1046, 8.4);
+    // The cover: Stage 3, the farmer cornering Tom as he flaps over the oven's blast, knives flying.
+    const run = placeRun(seed, 1046, 4.4);
     const { turkey, farmer } = run;
     turkey.anim = 1.7;
     turkey.lives = 2;
     turkey.stamina = 40;
     airborne(turkey, 150, true);
-    const oven = put(run, 'oven', TURKEY_SCREEN_X + 150, { phase: 'blast', phaseTime: 0.45 });
+    const oven = put(run, 'oven', TURKEY_SCREEN_X + 200, { phase: 'blast', phaseTime: 0.45 });
     oven.age = 3;
-    put(run, 'knife_rack', 980);
-    put(run, 'falling_knife', 1040, { y: 300, delay: 0, landX: run.cameraX + 1040 });
-    put(run, 'stuck_knife', 1180, { wobble: 0.6 });
-    put(run, 'pan', 60);
-    put(run, 'knife', 400, { y: KNIFE.highY, vx: 900, spin: 0.2, lane: 'high' });
-    cornArc(run, 860, 3, 60, 90);
-    farmer.state = 'chase';
+    put(run, 'knife', 860, { y: KNIFE.highY, vx: 900, spin: 0.2, lane: 'high', passed: true });
+    put(run, 'knife_rack', 1010, { dropped: true });
+    const drop = put(run, 'falling_knife', 1070, { y: 360, delay: 0, landX: run.cameraX + 1070 });
+    drop.x = run.cameraX + 1070;
+    put(run, 'stuck_knife', 1210, { wobble: 0.6 });
+    cornArc(run, 900, 4, 70, 130);
+    farmer.state = 'windup';
+    farmer.timer = 0.2;
     farmer.anim = 0.6;
-    farmer.bubble = 'Get in the oven!';
-    farmer.bubbleTime = 2;
+    run.danger = 1;
     for (let i = 0; i < 10; i += 1) burst(run.fx, 'ember', oven.x - 60, GROUND_Y - 30, 2, run.fxRng);
-    burst(run.fx, 'feather', turkey.x - 30, turkey.y - 60, 4, run.fxRng);
+    burst(run.fx, 'feather', turkey.x - 30, turkey.y - 60, 5, run.fxRng);
     run.score = 14320;
     run.corn = 57;
+    run.combo = 3;
+    run.comboTimer = 1;
     run.closeShaves = 4;
-    say(run.fx, 'CLOSE SHAVE! +150', turkey.x - 10, turkey.y - 175, '#ffe27a', 26, 2);
+    say(run.fx, 'CLOSE SHAVE! +150', 900, KNIFE.highY - 44, '#ffe27a', 24, 2);
     run.fx.words[0].age = 0.25;
+    run.fx.words[0].x = run.cameraX + 930;
     return { screen: 'play', run, clock: 40 };
   },
   patch(seed) {

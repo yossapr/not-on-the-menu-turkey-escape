@@ -91,24 +91,46 @@ function wing(ctx, x, y, rot, spread) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  if (spread > 0) {
-    for (let i = 0; i < 5; i += 1) {
-      ctx.save();
-      ctx.rotate(-0.5 + i * 0.22 * spread);
-      ellipse(ctx, -26, 0, 26, 7);
-      inked(ctx, i % 2 ? C.cream : C.body, 2);
-      ctx.restore();
-    }
-  }
-  ellipse(ctx, -4, 0, 28, 17);
-  inked(ctx, C.body, 3);
-  ctx.strokeStyle = C.cream;
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 3; i += 1) {
+  // Primary feathers fanning back from the wing, barred black and white like a wild turkey's.
+  const count = 5;
+  for (let i = count - 1; i >= 0; i -= 1) {
+    ctx.save();
+    ctx.rotate((i - 1.5) * (0.1 + 0.16 * spread));
     ctx.beginPath();
-    ctx.moveTo(-26 + i * 9, -6 + i * 2);
-    ctx.lineTo(-18 + i * 9, 10);
-    ctx.stroke();
+    ctx.moveTo(-6, -5);
+    ctx.quadraticCurveTo(-34, -9, -50 - spread * 8, 0);
+    ctx.quadraticCurveTo(-34, 9, -6, 5);
+    ctx.closePath();
+    inked(ctx, '#3a2012', 2);
+    ctx.strokeStyle = '#f6e6c4';
+    ctx.lineWidth = 3;
+    for (const bx of [-20, -32, -42]) {
+      ctx.beginPath();
+      ctx.moveTo(bx, -5);
+      ctx.lineTo(bx - 3, 5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Coverts: a bronze teardrop with scalloped rows.
+  ctx.beginPath();
+  ctx.moveTo(14, -12);
+  ctx.quadraticCurveTo(-14, -20, -34, -2);
+  ctx.quadraticCurveTo(-14, 18, 12, 12);
+  ctx.quadraticCurveTo(22, 0, 14, -12);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, -16, 0, 14);
+  g.addColorStop(0, '#a4612e');
+  g.addColorStop(1, '#6b3a1f');
+  inked(ctx, g, 3);
+  ctx.strokeStyle = '#e8a33d';
+  ctx.lineWidth = 2;
+  for (let row = 0; row < 2; row += 1) {
+    for (let col = 0; col < 3; col += 1) {
+      ctx.beginPath();
+      ctx.arc(4 - col * 10 - row * 4, -6 + row * 9, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -285,16 +307,16 @@ export function drawTurkey(ctx, x, y, pose, t, options = {}) {
   let wingRot = 0.15;
   let wingSpread = 0;
   if (pose === 'flap') {
-    wingRot = -1.1 + Math.sin(t * 40) * 0.5;
+    wingRot = 1.0 + Math.sin(t * 40) * 0.5;
     wingSpread = 1;
   } else if (pose === 'jump') {
-    wingRot = -0.7;
+    wingRot = 0.75;
     wingSpread = 0.7;
   } else if (pose === 'cheer') {
-    wingRot = -1.3 + Math.sin(t * 10) * 0.25;
+    wingRot = 1.25 + Math.sin(t * 10) * 0.25;
     wingSpread = 1;
   } else if (pose === 'hurt' || pose === 'dangle') {
-    wingRot = -0.9 + Math.sin(t * 30) * 0.4;
+    wingRot = 0.9 + Math.sin(t * 30) * 0.4;
     wingSpread = 1;
   } else if (pose === 'run' || pose === 'dash') {
     wingRot = 0.15 + Math.sin(stride) * 0.12;
