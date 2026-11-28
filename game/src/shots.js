@@ -1,7 +1,6 @@
 // The screenshot scenes behind ?shot=<name>: the game's own state set to a moment of a run (a seed,
 // a distance, the farmer's state, the things on screen) and drawn once by the game's own renderer,
-// so the same URL always gives the same frame. Names: title, help, farm, barn, kitchen, patch,
-// caught, escaped.
+// so the same URL always gives the same frame.
 import { GROUND_Y, KNIFE, PX_PER_M, STAGES, TURKEY_SCREEN_X } from './config.js';
 import { createRun } from './world.js';
 import { makeThing } from './hazards.js';

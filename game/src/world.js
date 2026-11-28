@@ -1,6 +1,4 @@
 // One run of the escape: the turkey, the farmer, the course and the score, stepped by the rules.
-// It reads the controls, moves everyone, settles every touch (trip, hurt, mud, cover, corn), keeps
-// the combo and the stage, and ends the run as CAUGHT or ESCAPED.
 import { FARMER, FINISH_M, GROUND_Y, HIDE, MODES, PX_PER_M, SCORE, STAGES, TURKEY, TURKEY_SCREEN_X } from './config.js';
 import { createRng } from './rng.js';
 import { createTurkey, hurtTurkey, startHiding, stopHiding, stumbleTurkey, turkeyBox, updateTurkey } from './turkey.js';

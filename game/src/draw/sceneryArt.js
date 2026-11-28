@@ -1,7 +1,7 @@
-// The four places of the escape as parallax backdrops: the farmyard at sunset (hills, autumn
-// trees, the red barn and silo), the old barn inside (plank walls, hay loft, lantern light), the
-// farmhouse kitchen (wallpaper, cabinets, a Thanksgiving calendar, the table being set) and the
-// pumpkin patch at dusk with the dark woods ahead. Doors between stages split the screen.
+// The four places of the escape as parallax backdrops: the farmyard at sunset (hills, autumn trees,
+// the red barn and silo), the old barn inside (plank walls, hay loft, lantern light), the farmhouse
+// kitchen (wallpaper, cabinets, a Thanksgiving calendar, the table being set) and the pumpkin patch
+// at dusk with the dark woods ahead.
 import { GROUND_Y, PX_PER_M, STAGES, VIEW } from '../config.js';
 import { circle, ellipse, glow, inked, INK, roundRect, bigText } from './paint.js';
 

@@ -1,7 +1,5 @@
 // Farmer Bramble drawn in code: straw hat with a red band, bushy ginger beard, red plaid shirt,
-// blue overalls with brass buttons, big boots, and the carving knife he means to use. Poses follow
-// his AI states: chase, throw, windup, lunge, recover, trip, search (with lantern), stunned, grab
-// (holding the caught turkey), gasp (left behind) and loom (title screen).
+// blue overalls with brass buttons, big boots, and the carving knife he means to use.
 import { circle, ellipse, glow, inked, INK, roundRect, shadowOval } from './paint.js';
 import { drawTurkey } from './turkeyArt.js';
 

@@ -1,6 +1,5 @@
 // The menus around a run: the title screen with the cast and the controls, how-to-play, pause, and
-// the end screen for CAUGHT or ESCAPED with the run's stats, a rank and restart. Buttons work with
-// the mouse (hover and click) and every one has a key.
+// the end screen for CAUGHT or ESCAPED with the run's stats, a rank and restart.
 import { FEATS, FINISH_M, FONT, FONT_BODY, GROUND_Y, PALETTE, RANKS, STAGES, VIEW } from './config.js';
 import { bigText, circle, glow, inked, INK, plainText, roundRect } from './draw/paint.js';
 import { paintStage } from './draw/sceneryArt.js';

@@ -1,7 +1,7 @@
 // The course's things drawn in code: hay bales, fences, crates, laundry lines, barn beams, mud,
-// pitchforks, the oven and its flame blast, carving knives (thrown, falling, stuck), the knife rack,
-// pans, pots, rolling pins, pumpkins, a scarecrow, a wheelbarrow, cover to hide in, corn, pie, the
-// golden feather, the stage doors and the woods at the finish.
+// pitchforks, the oven and its flame blast, carving knives (thrown, falling, stuck), the knife
+// rack, pans, pots, rolling pins, pumpkins, a scarecrow, a wheelbarrow, cover to hide in, corn,
+// pie, the golden feather, the stage doors and the woods at the finish.
 import { GROUND_Y, OVEN, PALETTE, FONT } from '../config.js';
 import { circle, ellipse, glow, inked, INK, roundRect, shadowOval, bigText } from './paint.js';
 import { drawCarvingKnife } from './farmerArt.js';

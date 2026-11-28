@@ -1,6 +1,6 @@
 // Tom Gobbleson, the turkey, drawn in code: a fanned tail of banded feathers, a bronze body with
 // scalloped breast feathers, barred wings, a blue-grey head with a red snood and wattle, and orange
-// legs. Poses: run, dash, jump, flap, slide, stumble, hurt, strut (title), dangle (caught), cheer.
+// legs.
 import { circle, ellipse, inked, INK, shadowOval } from './paint.js';
 
 const C = {

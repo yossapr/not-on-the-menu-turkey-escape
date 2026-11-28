@@ -1,7 +1,4 @@
-// Farmer Bramble, the chaser. He runs after the turkey at the stage's pace, gets furious and faster
-// when it pulls away, winds up and throws carving knives down a lane, lunges to grab when he gets
-// close (jump to dodge), searches with a lantern when the turkey hides, gets confused when it slips
-// away, and trips in the mud.
+// Farmer Bramble, the chaser.
 import { FARMER, GROUND_Y, HIDE, KNIFE, PX_PER_M } from './config.js';
 import { makeThing } from './hazards.js';
 

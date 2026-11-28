@@ -1,6 +1,7 @@
 // The HUD over a run: lives as tail feathers, the score and best, the trail from farmyard to woods
-// with the turkey and the farmer on it, the farmer's distance and danger, stamina, the stage banner,
-// and the warnings that make every danger readable before it lands (knife lane, lunge, hiding).
+// with the turkey and the farmer on it, the farmer's distance and danger, stamina, the stage
+// banner, and the warnings that make every danger readable before it lands (knife lane, lunge,
+// hiding).
 import { FARMER, FINISH_M, FONT, FONT_BODY, KNIFE, PALETTE, STAGES, TURKEY, VIEW } from './config.js';
 import { bigText, circle, ellipse, inked, INK, plainText, roundRect } from './draw/paint.js';
 import { drawCarvingKnife } from './draw/farmerArt.js';

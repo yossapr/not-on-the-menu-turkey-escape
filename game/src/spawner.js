@@ -1,6 +1,5 @@
 // Lays the course out ahead of the camera, one pattern at a time from the current stage's pool,
-// with a gap measured in seconds of running so a pattern always leaves time to react. Stage doors
-// sit on the stage lines with clear ground around them, and the woods wait at the finish.
+// with a gap measured in seconds of running so a pattern always leaves time to react.
 import { FINISH_M, PX_PER_M, STAGES, VIEW, GROUND_Y } from './config.js';
 import { makeThing } from './hazards.js';
 

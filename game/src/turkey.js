@@ -1,6 +1,4 @@
-// The player: a turkey called Tom Gobbleson running for his life. Running speed (sprint, brake,
-// dash), the jump and the mid-air flap, the slide, hiding in cover, stamina, and the stumble and
-// hurt states the course and the farmer put him in.
+// The player: a turkey called Tom Gobbleson running for his life.
 import { GROUND_Y, TURKEY } from './config.js';
 
 export function createTurkey() {

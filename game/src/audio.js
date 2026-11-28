@@ -1,6 +1,6 @@
 // Every sound is synthesised with the Web Audio API at run time: the gobble, jumps, flaps, hits,
 // the knife whoosh, the oven roar, the farmer's alarm sting and an original banjo-and-bass jig that
-// speeds up stage by stage. Nothing is loaded, so the game stays offline and its own.
+// speeds up stage by stage.
 
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
 

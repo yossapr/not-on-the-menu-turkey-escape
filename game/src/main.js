@@ -1,6 +1,5 @@
 // Boots "Not On The Menu!": sizes the canvas, runs the fixed-step loop, and moves between the
-// screens (title, how to play, the run, pause, the end) on keys and mouse clicks. It turns run
-// events into sounds and keeps the screen-reader status line. ?shot=<name> shows a screenshot scene.
+// screens (title, how to play, the run, pause, the end) on keys and mouse clicks.
 import { FEATS, MODES, STEP, VIEW } from './config.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -162,6 +161,8 @@ function update(dt) {
   if (game.screen === 'play') {
     if (input.hit('pause')) {
       game.screen = 'paused';
+      audio.stopMusic();
+      game.musicStage = -1;
       return;
     }
     if (input.hit('restart')) {

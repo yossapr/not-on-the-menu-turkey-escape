@@ -1,6 +1,4 @@
-// Keyboard and mouse. Keys are read as named actions (jump, slide, dash, hide, left, right...),
-// held or freshly pressed this frame; the mouse gives its position in view pixels and clicks, which
-// the menus use for their buttons and the run uses as a jump.
+// Keyboard and mouse.
 import { VIEW } from './config.js';
 
 const BINDINGS = {
