@@ -233,6 +233,8 @@ if (shot) {
   draw();
   document.body.dataset.ready = 'yes';
 } else {
+  // ?debug=1 lets a test drive frames by hand (update, draw, input) from the console.
+  if (params.has('debug')) window.notOnTheMenu = { game, update, draw, input, endFrame: () => input.endFrame() };
   announce('Not On The Menu! Press Enter or click Start Escape.');
   requestAnimationFrame(frame);
 }
